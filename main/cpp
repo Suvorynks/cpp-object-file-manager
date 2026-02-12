@@ -1,0 +1,145 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <numeric>
+#include <algorithm>
+
+using namespace std;
+
+// ==========================================
+// ЧАСТИНА 1: ВИЗНАЧЕННЯ (КОЛИШНІЙ HEADER.H)
+// ==========================================
+
+struct Cake {
+    string Name;
+    double Weight;
+};
+
+// Прототипи функцій
+void InputCakes(vector<Cake>& cakes);
+double CalculateAverageWeight(const vector<Cake>& cakes);
+void SortCakesByWeight(vector<Cake>& cakes);
+void WriteToFile(const vector<Cake>& cakes, const string& filename);
+void ReadFromFile(vector<Cake>& cakes, const string& filename);
+void DisplayCakes(const vector<Cake>& cakes);
+
+// ==========================================
+// ЧАСТИНА 2: ГОЛОВНИЙ ЦИКЛ (MAIN)
+// ==========================================
+
+int main() {
+    vector<Cake> cakes;
+    string filename = "Cakes.txt";
+    int choice;
+
+    do {
+        cout << "\n--- Cake Management Menu ---\n";
+        cout << "1. Input cakes\n";
+        cout << "2. Calculate average weight\n";
+        cout << "3. Sort cakes by weight (ascending)\n";
+        cout << "4. Write to file\n";
+        cout << "5. Read from file\n";
+        cout << "6. Display cakes\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            InputCakes(cakes);
+            break;
+        case 2:
+            if (cakes.empty()) {
+                cout << "No cakes to calculate." << endl;
+            } else {
+                cout << "Average weight: " << CalculateAverageWeight(cakes) << endl;
+            }
+            break;
+        case 3:
+            SortCakesByWeight(cakes);
+            cout << "Cakes sorted by weight." << endl;
+            break;
+        case 4:
+            WriteToFile(cakes, filename);
+            cout << "Data written to " << filename << endl;
+            break;
+        case 5:
+            ReadFromFile(cakes, filename);
+            cout << "Data read from " << filename << endl;
+            break;
+        case 6:
+            DisplayCakes(cakes);
+            break;
+        case 0:
+            cout << "Exiting program..." << endl;
+            break;
+        default:
+            cout << "Invalid choice. Please try again." << endl;
+        }
+    } while (choice != 0);
+
+    return 0;
+}
+
+// ==========================================
+// ЧАСТИНА 3: РЕАЛІЗАЦІЯ ФУНКЦІЙ (CAKE.CPP)
+// ==========================================
+
+void InputCakes(vector<Cake>& cakes) {
+    int count;
+    cout << "How many cakes do you want to add? ";
+    cin >> count;
+    for (int i = 0; i < count; ++i) {
+        Cake c;
+        cout << "Enter name of cake " << i + 1 << ": ";
+        cin >> c.Name;
+        cout << "Enter weight of cake " << i + 1 << ": ";
+        cin >> c.Weight;
+        cakes.push_back(c);
+    }
+}
+
+double CalculateAverageWeight(const vector<Cake>& cakes) {
+    double totalWeight = 0;
+    for (const auto& c : cakes) {
+        totalWeight += c.Weight;
+    }
+    return totalWeight / cakes.size();
+}
+
+void SortCakesByWeight(vector<Cake>& cakes) {
+    sort(cakes.begin(), cakes.end(), [](const Cake& a, const Cake& b) {
+        return a.Weight < b.Weight;
+    });
+}
+
+void WriteToFile(const vector<Cake>& cakes, const string& filename) {
+    ofstream outFile(filename);
+    for (const auto& c : cakes) {
+        outFile << c.Name << " " << c.Weight << endl;
+    }
+    outFile.close();
+}
+
+void ReadFromFile(vector<Cake>& cakes, const string& filename) {
+    ifstream inFile(filename);
+    cakes.clear();
+    string name;
+    double weight;
+    while (inFile >> name >> weight) {
+        cakes.push_back({ name, weight });
+    }
+    inFile.close();
+}
+
+void DisplayCakes(const vector<Cake>& cakes) {
+    if (cakes.empty()) {
+        cout << "No cakes in the list." << endl;
+        return;
+    }
+    cout << "\nList of Cakes:\n";
+    for (const auto& c : cakes) {
+        cout << "Name: " << c.Name << ", Weight: " << c.Weight << endl;
+    }
+}
